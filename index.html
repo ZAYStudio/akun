@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manajer Akun Saya</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center min-h-screen py-8 px-4">
+    <div class="container mx-auto p-6 md:p-8 max-w-4xl bg-white rounded-xl shadow-2xl border border-gray-200">
+        <h1 class="text-4xl font-extrabold text-center text-gray-900 mb-8 tracking-tight">
+            Manajer Akun Aman 🔒
+        </h1>
+
+        <div id="auth-section" class="mb-10 p-6 bg-purple-50 rounded-lg shadow-inner border border-purple-200 text-center">
+            <h2 class="text-2xl font-bold text-purple-800 mb-6">Masuk atau Daftar dengan Nomor Telepon</h2>
+            <div class="mb-4">
+                <input type="tel" id="phoneNumber" class="shadow-sm appearance-none border border-gray-300 rounded-md w-full py-3 px-4 text-gray-700 leading-tight focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent transition duration-200" placeholder="Masukkan Nomor Telepon (misal: +6281234567890)">
+            </div>
+            <div id="recaptcha-container" class="mb-6"></div>
+            <button id="signInButton" class="w-full bg-purple-600 hover:bg-purple-700 text-white font-bold py-3 px-4 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500 focus:ring-offset-2 transition duration-200 shadow-md transform hover:scale-105">
+                Kirim Kode Verifikasi
+            </button>
+
+            <div id="verificationCodeSection" class="mt-6 hidden">
+                <p class="text-gray-700 mb-4">Kode verifikasi telah dikirim ke nomor Anda.</p>
+                <input type="text" id="verificationCode" class="shadow-sm appearance-none border border-gray-300 rounded-md w-full py-3 px-4 text-gray-700 leading-tight focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent transition duration-200" placeholder="Masukkan Kode Verifikasi">
+                <button id="verifyCodeButton" class="mt-4 w-full bg-purple-600 hover:bg-purple-700 text-white font-bold py-3 px-4 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500 focus:ring-offset-2 transition duration-200 shadow-md transform hover:scale-105">
+                    Verifikasi Kode
+                </button>
+            </div>
+        </div>
+
+        <form id="account-form" class="mb-10 p-6 bg-blue-50 rounded-lg shadow-inner border border-blue-200 hidden">
+            <h2 class="text-2xl font-bold text-blue-800 mb-6 text-center">Tambah/Edit Akun</h2>
+            <input type="hidden" id="account-id">
+
+            <div class="mb-4">
+                <label for="title" class="block text-gray-700 text-sm font-medium mb-2">Judul Akun (misal: Facebook, Bank BCA):</label>
+                <input type="text" id="title" class="shadow-sm appearance-none border border-gray-300 rounded-md w-full py-3 px-4 text-gray-700 leading-tight focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition duration-200" placeholder="Masukkan judul akun" required>
+            </div>
+
+            <div class="mb-4">
+                <label for="username" class="block text-gray-700 text-sm font-medium mb-2">Nama Pengguna:</label>
+                <input type="text" id="username" class="shadow-sm appearance-none border border-gray-300 rounded-md w-full py-3 px-4 text-gray-700 leading-tight focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition duration-200" placeholder="Masukkan nama pengguna" required>
+            </div>
+
+            <div class="mb-6">
+                <label for="password" class="block text-gray-700 text-sm font-medium mb-2">Kata Sandi:</label>
+                <div class="relative">
+                    <input type="password" id="password" class="shadow-sm appearance-none border border-gray-300 rounded-md w-full py-3 px-4 pr-10 text-gray-700 leading-tight focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition duration-200" placeholder="Masukkan kata sandi" required>
+                    <button type="button" id="toggle-password-visibility" class="absolute inset-y-0 right-0 pr-3 flex items-center text-sm leading-5">
+                        <svg class="h-5 w-5 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" id="eye-icon">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <button type="submit" id="submit-button" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-4 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition duration-200 shadow-md transform hover:scale-105">
+                Tambah Akun
+            </button>
+        </form>
+
+        <div id="account-list-section" class="bg-white p-6 rounded-xl shadow-lg border border-gray-200 hidden">
+            <h2 class="text-2xl font-bold text-gray-800 mb-6 text-center">Daftar Akun Anda</h2>
+
+            <div class="mb-6">
+                <label for="search-input" class="block text-gray-700 text-sm font-medium mb-2">Cari Akun:</label>
+                <input type="text" id="search-input" class="shadow-sm appearance-none border border-gray-300 rounded-md w-full py-3 px-4 text-gray-700 leading-tight focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition duration-200" placeholder="Cari berdasarkan judul atau nama pengguna...">
+            </div>
+
+            <div id="loading-indicator" class="text-center text-blue-600 font-medium text-lg mb-4 hidden">
+                <svg class="animate-spin h-6 w-6 text-blue-500 mx-auto" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                </svg>
+                Memuat data...
+            </div>
+            <div id="message-box" class="p-4 mb-4 rounded-lg text-sm hidden" role="alert"></div>
+
+            <div class="overflow-x-auto rounded-lg border border-gray-200 shadow-sm">
+                <table class="min-w-full bg-white divide-y divide-gray-200">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th scope="col" class="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider rounded-tl-lg">Judul Akun</th>
+                            <th scope="col" class="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Nama Pengguna</th>
+                            <th scope="col" class="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Kata Sandi</th>
+                            <th scope="col" class="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider rounded-tr-lg">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="account-list" class="divide-y divide-gray-200">
+                        </tbody>
+                </table>
+            </div>
+
+            <p class="text-red-600 text-sm mt-6 p-4 bg-red-50 border border-red-200 rounded-lg">
+                <strong class="font-bold">🚨 PERINGATAN KEAMANAN KRITIS:</strong>
+                Aplikasi ini menggunakan metode obfuscation sederhana (Base64) untuk kata sandi **HANYA UNTUK TUJUAN DEMONSTRASI**.
+                Ini **BUKAN** metode yang aman untuk aplikasi produksi! Kata sandi yang di-obfuscate dapat dengan mudah di-decode.
+                Dalam aplikasi nyata, kata sandi WAJIB di-hash (misalnya, menggunakan algoritma seperti bcrypt) dan di-salt
+                di **sisi server**, BUKAN di sisi klien, untuk mencegah serangan dan melindungi data pengguna.
+                <br><br>
+                **JANGAN PERNAH** menggunakan aplikasi ini untuk menyimpan kata sandi akun Anda yang sebenarnya.
+                Ini hanya sebagai contoh fungsionalitas, bukan solusi keamanan.
+            </p>
+            <p id="user-id-display" class="text-gray-600 text-xs mt-4 text-center">ID Pengguna Anda: <span class="font-mono text-gray-800 break-all"></span></p>
+        </div>
+    </div>
+
+    <script type="module">
+        // Import modul Firebase yang diperlukan
+        // Menggunakan Firebase SDK versi 12.1.0 untuk konsistensi dengan konfigurasi Anda.
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-app.js";
+        import { getAuth, signInWithPhoneNumber, onAuthStateChanged, RecaptchaVerifier } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-auth.js";
+        import { getFirestore, collection, query, onSnapshot, addDoc, updateDoc, deleteDoc, doc } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-firestore.js";
+
+        // Konfigurasi Firebase Anda yang disalin dari konsol Firebase:
+        const firebaseConfig = {
+            apiKey: "AIzaSyDxeed2fwP6187nIzdzR4uz9kd2AdtCRLk",
+            authDomain: "manajer-akun.firebaseapp.com",
+            projectId: "manajer-akun",
+            storageBucket: "manajer-akun.firebasestorage.app",
+            messagingSenderId: "1035610173077",
+            appId: "1:1035610173077:web:d948b04ca83af16256759c",
+            measurementId: "G-NR7VPZ590K" // measurementId ini untuk analytics, bisa diabaikan jika tidak digunakan
+        };
+
+        const appId = firebaseConfig.appId; // Mengambil appId dari konfigurasi di atas
+        const initialAuthToken = null; // Ini tetap null karena Anda tidak lagi di lingkungan Canvas
+
+        let app;
+        let db;
+        let auth;
+        let userId = null;
+        let isAuthReady = false; // Flag untuk menandakan otentikasi siap
+        let allAccounts = []; // Menyimpan semua akun yang diambil dari Firestore untuk pencarian
+        let confirmationResult; // Untuk menyimpan hasil verifikasi nomor telepon
+
+        // Elemen DOM
+        const authSection = document.getElementById('auth-section');
+        const phoneNumberInput = document.getElementById('phoneNumber');
+        const recaptchaContainer = document.getElementById('recaptcha-container'); // Recaptcha container untuk reCAPTCHA terlihat jika size bukan 'invisible'
+        const signInButton = document.getElementById('signInButton');
+        const verificationCodeSection = document.getElementById('verificationCodeSection');
+        const verificationCodeInput = document.getElementById('verificationCode');
+        const verifyCodeButton = document.getElementById('verifyCodeButton');
+        const accountForm = document.getElementById('account-form');
+        const accountListSection = document.getElementById('account-list-section');
+        const accountIdInput = document.getElementById('account-id');
+        const titleInput = document.getElementById('title'); // Elemen baru untuk judul akun
+        const usernameInput = document.getElementById('username');
+        const passwordInput = document.getElementById('password');
+        const submitButton = document.getElementById('submit-button');
+        const accountListBody = document.getElementById('account-list');
+        const loadingIndicator = document.getElementById('loading-indicator');
+        const messageBox = document.getElementById('message-box');
+        const userIdDisplay = document.querySelector('#user-id-display span');
+        const searchInput = document.getElementById('search-input'); // Elemen baru untuk pencarian
+        const togglePasswordVisibilityBtn = document.getElementById('toggle-password-visibility'); // Tombol toggle password
+        const eyeIcon = document.getElementById('eye-icon'); // Icon mata
+
+        /**
+         * Menampilkan pesan di kotak pesan.
+         * @param {string} message - Pesan yang akan ditampilkan.
+         * @param {string} type - Tipe pesan ('success', 'error', 'info').
+         */
+        function showMessage(message, type = 'info') {
+            messageBox.textContent = message;
+            messageBox.className = `p-4 mb-4 rounded-lg text-sm`; // Reset kelas
+            switch (type) {
+                case 'success':
+                    messageBox.classList.add('bg-green-100', 'text-green-800', 'border', 'border-green-300');
+                    break;
+                case 'error':
+                    messageBox.classList.add('bg-red-100', 'text-red-800', 'border', 'border-red-300');
+                    break;
+                case 'info':
+                default:
+                    messageBox.classList.add('bg-blue-100', 'text-blue-800', 'border', 'border-blue-300');
+                    break;
+            }
+            messageBox.classList.remove('hidden');
+            setTimeout(() => {
+                messageBox.classList.add('hidden');
+            }, 5000); // Pesan akan hilang setelah 5 detik
+        }
+
+        /**
+         * Menampilkan atau menyembunyikan indikator loading.
+         * @param {boolean} show - True untuk menampilkan, false untuk menyembunyikan.
+         */
+        function showLoading(show) {
+            loadingIndicator.classList.toggle('hidden', !show);
+        }
+
+        /**
+         * Menginisialisasi Firebase dan mengautentikasi pengguna.
+         */
+        async function initializeFirebase() {
+            try {
+                // Konfirmasi bahwa firebaseConfig dimuat dengan benar
+                console.log("firebaseConfig loaded:", firebaseConfig);
+
+                // Periksa apakah firebaseConfig kosong sebelum menginisialisasi
+                if (Object.keys(firebaseConfig).length === 0) {
+                    showMessage('Kesalahan: Konfigurasi Firebase tidak ditemukan. Pastikan lingkungan Canvas menyediakannya.', 'error');
+                    return;
+                }
+
+                app = initializeApp(firebaseConfig);
+                db = getFirestore(app);
+                auth = getAuth(app);
+
+                // Menginisialisasi RecaptchaVerifier
+                // Pastikan 'signInButton' adalah ID elemen yang akan memicu reCAPTCHA
+                // Penting: reCAPTCHA sangat sensitif terhadap domain.
+                // Pastikan domain GitHub Pages Anda (https://zaystudio.github.io)
+                // telah ditambahkan ke Authorized Domains di konsol Firebase Anda.
+                // (Firebase Console -> Build -> Authentication -> Settings -> Authorized domains)
+                window.recaptchaVerifier = new RecaptchaVerifier(auth, 'signInButton', {
+                    'size': 'invisible', // Invisible reCAPTCHA lebih baik untuk UX
+                    'callback': (response) => {
+                        // reCAPTCHA solved, allow signInWithPhoneNumber.
+                        // Tidak perlu melakukan apa-apa di sini karena Invisible reCAPTCHA
+                        // akan langsung dieksekusi saat signInButton diklik.
+                    },
+                    'expired-callback': () => {
+                        // reCAPTCHA expired.
+                        showMessage('Verifikasi reCAPTCHA kedaluwarsa, silakan coba lagi.', 'error');
+                        signInButton.disabled = false;
+                    }
+                });
+                // RecaptchaVerifier.render() harus dipanggil untuk menginisialisasi reCAPTCHA,
+                // meskipun ukurannya 'invisible'. Ini memastikan reCAPTCHA siap ketika tombol diklik.
+                recaptchaVerifier.render(); 
+
+
+                // Mendengarkan perubahan status autentikasi
+                onAuthStateChanged(auth, (user) => {
+                    if (user) {
+                        userId = user.uid;
+                        userIdDisplay.textContent = userId;
+                        showMessage(`Anda masuk sebagai: ${userId}`, 'success');
+                        isAuthReady = true; // Set flag setelah autentikasi siap
+                        // Sembunyikan bagian autentikasi dan tampilkan bagian aplikasi
+                        authSection.classList.add('hidden');
+                        accountForm.classList.remove('hidden');
+                        accountListSection.classList.remove('hidden');
+                        // Setelah autentikasi siap, mulai mendengarkan data Firestore
+                        listenForAccounts();
+                    } else {
+                        // Jika tidak ada user, tampilkan bagian autentikasi
+                        authSection.classList.remove('hidden');
+                        accountForm.classList.add('hidden'); // Sembunyikan form akun saat belum login
+                        accountListSection.classList.add('hidden'); // Sembunyikan daftar akun saat belum login
+                        userIdDisplay.textContent = 'Belum login';
+                        showMessage('Silakan masuk dengan nomor telepon Anda.', 'info');
+                    }
+                });
+            } catch (error) {
+                console.error("Kesalahan inisialisasi Firebase:", error);
+                // Menangani kesalahan inisialisasi reCAPTCHA secara spesifik
+                if (error.code === 'auth/internal-error' && error.message.includes('reCAPTCHA')) {
+                    showMessage("Gagal menginisialisasi autentikasi: Ini mungkin terkait dengan masalah reCAPTCHA. Pastikan **domain hosting Anda telah ditambahkan ke Authorized Domains** di pengaturan Autentikasi Firebase Anda (Firebase Console -> Build -> Authentication -> Settings -> Authorized domains). Domain Anda harus " + window.location.origin, "error");
+                    console.error("DEBUG INFO: Common causes for auth/internal-error with phone auth include missing authorized domains in Firebase Console (Authentication -> Settings -> Authorized domains) or issues with reCAPTCHA setup.");
+                } else if (error.code === 'auth/configuration-not-found') {
+                    showMessage("Gagal menginisialisasi Firebase: Metode masuk 'Phone Number' mungkin belum diaktifkan di konsol Firebase Anda, atau ada masalah konfigurasi proyek. Silakan periksa pengaturan Autentikasi Firebase Anda.", "error");
+                } else {
+                    showMessage(`Gagal menginisialisasi Firebase: ${error.message}. Periksa konsol untuk detail.`, "error");
+                }
+            }
+        }
+
+        /**
+         * Mengonversi string ke Base64 (untuk tujuan demonstrasi obfuscation, BUKAN KEAMANAN).
+         * @param {string} str - String yang akan di-encode.
+         * @returns {string} String yang di-encode Base64.
+         */
+        function encodeBase64(str) {
+            return btoa(unescape(encodeURIComponent(str))); // Mengatasi karakter Unicode
+        }
+
+        /**
+         * Mengonversi string Base64 kembali ke string asli.
+         * @param {string} str - String Base64 yang akan di-decode.
+         * @returns {string} String yang di-decode.
+         */
+        function decodeBase64(str) {
+            try {
+                return decodeURIComponent(escape(atob(str))); // Mengatasi karakter Unicode
+            } catch (e) {
+                console.error("Kesalahan saat decoding Base64:", e);
+                return "Kesalahan Dekode"; // Handle kasus string yang tidak valid
+            }
+        }
+
+        /**
+         * Mendengarkan perubahan data akun di Firestore secara real-time.
+         */
+        function listenForAccounts() {
+            if (!isAuthReady || !userId) {
+                console.warn("Autentikasi belum siap atau userId tidak tersedia. Tidak dapat mendengarkan akun.");
+                return;
+            }
+            showLoading(true);
+            try {
+                // Mendapatkan referensi koleksi akun pengguna
+                // Jalur koleksi: /artifacts/${appId}/users/${userId}/user_accounts
+                const accountsCollectionRef = collection(db, `artifacts/${appId}/users/${userId}/user_accounts`);
+                const q = query(accountsCollectionRef); // Tidak ada orderBy untuk menghindari masalah indeks
+
+                // onSnapshot akan memicu setiap kali ada perubahan data
+                onSnapshot(q, (snapshot) => {
+                    allAccounts = []; // Reset array akun penuh
+                    snapshot.forEach(doc => {
+                        allAccounts.push({ id: doc.id, ...doc.data() });
+                    });
+                    // Filter dan render akun berdasarkan nilai pencarian saat ini
+                    filterAndRenderAccounts(searchInput.value.trim());
+                    showLoading(false);
+                }, (error) => {
+                    console.error("Kesalahan mengambil akun:", error);
+                    showMessage("Gagal memuat akun. Silakan coba lagi.", "error");
+                    showLoading(false);
+                });
+            } catch (error) {
+                console.error("Kesalahan saat menyiapkan onSnapshot:", error);
+                showMessage("Terjadi kesalahan saat memuat data.", "error");
+                showLoading(false);
+            }
+        }
+
+        /**
+         * Memfilter dan merender akun berdasarkan istilah pencarian.
+         * @param {string} searchTerm - Istilah yang dicari oleh pengguna.
+         */
+        function filterAndRenderAccounts(searchTerm) {
+            let accountsToRender = allAccounts;
+            if (searchTerm) {
+                const lowerCaseSearchTerm = searchTerm.toLowerCase();
+                accountsToRender = allAccounts.filter(account =>
+                    (account.title && account.title.toLowerCase().includes(lowerCaseSearchTerm)) ||
+                    (account.username && account.username.toLowerCase().includes(lowerCaseSearchTerm))
+                );
+            }
+            renderAccountsToTable(accountsToRender);
+        }
+
+        /**
+         * Merender daftar akun ke dalam tabel HTML.
+         * @param {Array<Object>} accounts - Array objek akun dari Firestore.
+         */
+        function renderAccountsToTable(accounts) {
+            accountListBody.innerHTML = ''; // Kosongkan tabel sebelum merender ulang
+            if (accounts.length === 0) {
+                accountListBody.innerHTML = `
+                    <tr>
+                        <td colspan="4" class="px-6 py-4 whitespace-nowrap text-center text-sm text-gray-500">
+                            ${searchInput.value.trim() ? 'Tidak ada akun yang cocok dengan pencarian Anda.' : 'Belum ada akun. Tambahkan yang baru di atas!'}
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            accounts.forEach(account => {
+                const row = document.createElement('tr');
+                row.className = 'hover:bg-gray-50 transition-colors duration-150';
+                row.innerHTML = `
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">${account.title || 'N/A'}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">${account.username}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700">
+                        <span id="password-${account.id}">********</span>
+                        <button class="view-password-btn text-blue-500 hover:text-blue-700 ml-2 text-xs font-semibold" data-id="${account.id}" data-password-encoded="${account.password_encoded || ''}" title="Lihat Kata Sandi">Lihat</button>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                        <button class="edit-btn text-indigo-600 hover:text-indigo-900 mr-3 px-3 py-1 rounded-md bg-indigo-50 hover:bg-indigo-100 transition-colors duration-150" data-id="${account.id}" data-title="${account.title || ''}" data-username="${account.username}" data-password-encoded="${account.password_encoded || ''}">Edit</button>
+                        <button class="delete-btn text-red-600 hover:text-red-900 px-3 py-1 rounded-md bg-red-50 hover:bg-red-100 transition-colors duration-150" data-id="${account.id}">Hapus</button>
+                    </td>
+                `;
+                accountListBody.appendChild(row);
+            });
+
+            // Tambahkan event listener untuk tombol lihat kata sandi
+            document.querySelectorAll('.view-password-btn').forEach(button => {
+                button.addEventListener('click', (e) => {
+                    const id = e.target.dataset.id;
+                    const encodedPass = e.target.dataset.passwordEncoded;
+                    const passwordSpan = document.getElementById(`password-${id}`);
+
+                    if (passwordSpan.textContent === '********') {
+                        passwordSpan.textContent = decodeBase64(encodedPass);
+                        e.target.textContent = 'Sembunyikan';
+                        e.target.title = 'Sembunyikan Kata Sandi';
+                    } else {
+                        passwordSpan.textContent = '********';
+                        e.target.textContent = 'Lihat';
+                        e.target.title = 'Lihat Kata Sandi';
+                    }
+                });
+            });
+
+            // Tambahkan event listener untuk tombol edit
+            document.querySelectorAll('.edit-btn').forEach(button => {
+                button.addEventListener('click', (e) => {
+                    const id = e.target.dataset.id;
+                    const title = e.target.dataset.title; // Ambil judul
+                    const username = e.target.dataset.username;
+                    const passwordEncoded = e.target.dataset.passwordEncoded;
+
+                    accountIdInput.value = id;
+                    titleInput.value = title; // Isi judul ke form
+                    usernameInput.value = username;
+                    passwordInput.value = decodeBase64(passwordEncoded); // Decode password untuk ditampilkan di form edit
+                    submitButton.textContent = 'Perbarui Akun';
+                    showMessage('Sekarang Anda sedang mengedit akun.', 'info');
+                    window.scrollTo({ top: 0, behavior: 'smooth' }); // Scroll ke atas ke form
+                });
+            });
+
+            // Tambahkan event listener untuk tombol hapus
+            document.querySelectorAll('.delete-btn').forEach(button => {
+                button.addEventListener('click', async (e) => {
+                    const id = e.target.dataset.id;
+                    if (!await confirmModal("Apakah Anda yakin ingin menghapus akun ini?")) { // Gunakan await di sini
+                        return;
+                    }
+                    showLoading(true);
+                    try {
+                        // Pastikan userId tersedia sebelum menghapus
+                        if (!userId) {
+                            showMessage("Kesalahan: ID Pengguna tidak tersedia. Tidak dapat menghapus.", "error");
+                            showLoading(false);
+                            return;
+                        }
+                        const accountDocRef = doc(db, `artifacts/${appId}/users/${userId}/user_accounts`, id);
+                        await deleteDoc(accountDocRef);
+                        showMessage('Akun berhasil dihapus!', 'success');
+                    } catch (error) {
+                        console.error("Kesalahan menghapus akun:", error);
+                        showMessage(`Gagal menghapus akun: ${error.message}`, 'error');
+                    } finally {
+                        showLoading(false);
+                    }
+                });
+            });
+        }
+
+        /**
+         * Menampilkan modal konfirmasi kustom.
+         * @param {string} message - Pesan konfirmasi.
+         * @returns {Promise<boolean>} Resolves true jika dikonfirmasi, false jika dibatalkan.
+         */
+        function confirmModal(message) {
+            return new Promise((resolve) => {
+                const modalHtml = `
+                    <div id="custom-confirm-modal" class="fixed inset-0 bg-gray-600 bg-opacity-75 flex items-center justify-center z-50">
+                        <div class="bg-white rounded-lg shadow-xl p-6 w-full max-w-sm mx-auto">
+                            <h3 class="text-lg font-semibold text-gray-900 mb-4">Konfirmasi</h3>
+                            <p class="text-gray-700 mb-6">${message}</p>
+                            <div class="flex justify-end space-x-3">
+                                <button id="cancel-btn" class="px-4 py-2 bg-gray-200 text-gray-800 rounded-md hover:bg-gray-300 transition-colors duration-200">Batal</button>
+                                <button id="confirm-btn" class="px-4 py-2 bg-red-600 text-white rounded-md hover:bg-red-700 transition-colors duration-200">Ya, Hapus</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                document.body.insertAdjacentHTML('beforeend', modalHtml);
+
+                const modal = document.getElementById('custom-confirm-modal');
+                const confirmBtn = document.getElementById('confirm-btn');
+                const cancelBtn = document.getElementById('cancel-btn');
+
+                confirmBtn.addEventListener('click', () => {
+                    modal.remove();
+                    resolve(true);
+                });
+
+                cancelBtn.addEventListener('click', () => {
+                    modal.remove();
+                    resolve(false);
+                });
+            });
+        }
+
+        // Event Listener untuk pengiriman formulir (menambah/memperbarui)
+        accountForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const id = accountIdInput.value;
+            const title = titleInput.value.trim(); // Dapatkan judul
+            const username = usernameInput.value.trim();
+            const password = passwordInput.value.trim(); // Dapatkan password mentah dari input
+
+            if (!title || !username || !password) {
+                showMessage('Judul akun, nama pengguna, dan kata sandi tidak boleh kosong.', 'error');
+                return;
+            }
+
+            // Obfuscate password untuk penyimpanan (sekali lagi, BUKAN KEAMANAN NYATA)
+            const passwordEncoded = encodeBase64(password);
+
+            showLoading(true);
+            try {
+                // Pastikan userId tersedia sebelum menambah/memperbarui
+                if (!userId) {
+                    showMessage("Kesalahan: ID Pengguna tidak tersedia. Tidak dapat menyimpan.", "error");
+                    showLoading(false);
+                    return;
+                }
+
+                if (id) {
+                    // Perbarui akun yang sudah ada
+                    const accountDocRef = doc(db, `artifacts/${appId}/users/${userId}/user_accounts`, id);
+                    await updateDoc(accountDocRef, {
+                        title: title, // Simpan judul
+                        username: username,
+                        password_encoded: passwordEncoded // Simpan versi yang di-obfuscate
+                    });
+                    showMessage('Akun berhasil diperbarui!', 'success');
+                    submitButton.textContent = 'Tambah Akun'; // Kembalikan teks tombol
+                } else {
+                    // Tambah akun baru
+                    const accountsCollectionRef = collection(db, `artifacts/${appId}/users/${userId}/user_accounts`);
+                    await addDoc(accountsCollectionRef, {
+                        title: title, // Simpan judul
+                        username: username,
+                        password_encoded: passwordEncoded, // Simpan versi yang di-obfuscate
+                        createdAt: new Date() // Tambahkan timestamp
+                    });
+                    showMessage('Akun berhasil ditambahkan!', 'success');
+                }
+                // Bersihkan formulir
+                accountForm.reset();
+                accountIdInput.value = '';
+                passwordInput.type = 'password'; // Pastikan kembali ke tipe password setelah submit
+                eyeIcon.setAttribute('d', 'M15 12a3 3 0 11-6 0 3 3 0 016 0zM2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z'); // Reset ikon mata
+            } catch (error) {
+                console.error("Kesalahan menyimpan akun:", error);
+                showMessage(`Gagal menyimpan akun: ${error.message}`, 'error');
+            } finally {
+                showLoading(false);
+            }
+        });
+
+        // Event listener untuk input pencarian
+        searchInput.addEventListener('input', () => {
+            filterAndRenderAccounts(searchInput.value.trim());
+        });
+
+        // Event listener untuk tombol toggle password visibility
+        togglePasswordVisibilityBtn.addEventListener('click', () => {
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                eyeIcon.setAttribute('d', 'M17.94 17.94A10.07 10.07 0 0112 20c-4.478 0-8.268-2.943-9.542-7a9.993 9.993 0 011.028-1.74l-.993-.993a1 1 0 00-1.414 1.414l1.028 1.028C1.523 14.057 0 17.943 0 12c0-4.478 2.943-8.268 7-9.542 1.74-.537 3.582-.82 5.542-.82 2.124 0 4.16.429 5.86 1.18l-1.028 1.028A1 1 0 0017.94 4.06zM12 7a5 5 0 00-5 5h1a4 4 0 014-4V7zM12 17a5 5 0 005-5H16a4 4 0 01-4 4v1z'); // Ikon mata tercoret
+            } else {
+                passwordInput.type = 'password';
+                eyeIcon.setAttribute('d', 'M15 12a3 3 0 11-6 0 3 3 0 016 0zM2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z'); // Ikon mata terbuka
+            }
+        });
+
+        // Event listener untuk tombol Kirim Kode Verifikasi
+        signInButton.addEventListener('click', async () => {
+            const phoneNumber = phoneNumberInput.value.trim();
+            if (!phoneNumber) {
+                showMessage('Harap masukkan nomor telepon.', 'error');
+                return;
+            }
+
+            showLoading(true);
+            try {
+                // Pastikan reCAPTCHA diinisialisasi
+                if (!window.recaptchaVerifier) {
+                    showMessage('Kesalahan: reCAPTCHA belum diinisialisasi. Refresh halaman atau periksa konfigurasi Firebase.', 'error');
+                    showLoading(false);
+                    return;
+                }
+                const appVerifier = window.recaptchaVerifier;
+                // Mengirim kode verifikasi ke nomor telepon
+                confirmationResult = await signInWithPhoneNumber(auth, phoneNumber, appVerifier);
+                verificationCodeSection.classList.remove('hidden');
+                showMessage('Kode verifikasi telah dikirim!', 'success');
+            } catch (error) {
+                console.error("Kesalahan saat mengirim kode verifikasi:", error);
+                // Menangani kesalahan reCAPTCHA secara spesifik di sini juga
+                if (error.code === 'auth/internal-error' || error.message.includes('reCAPTCHA')) {
+                    showMessage("Gagal mengirim kode verifikasi: Ada masalah dengan verifikasi reCAPTCHA. Pastikan **domain hosting Anda telah ditambahkan ke Authorized Domains** di pengaturan Autentikasi Firebase Anda.", "error");
+                } else {
+                    showMessage(`Gagal mengirim kode verifikasi: ${error.message}`, 'error');
+                }
+                // Merender ulang reCAPTCHA jika ada kesalahan
+                window.recaptchaVerifier.render().then(function (widgetId) {
+                    grecaptcha.reset(widgetId);
+                });
+            } finally {
+                showLoading(false);
+            }
+        });
+
+        // Event listener untuk tombol Verifikasi Kode
+        verifyCodeButton.addEventListener('click', async () => {
+            const code = verificationCodeInput.value.trim();
+            if (!code) {
+                showMessage('Harap masukkan kode verifikasi.', 'error');
+                return;
+            }
+
+            showLoading(true);
+            try {
+                // Memverifikasi kode
+                await confirmationResult.confirm(code);
+                // AuthStateChanged akan menangani tampilan UI selanjutnya
+                showMessage('Verifikasi berhasil! Anda telah masuk.', 'success');
+            } catch (error) {
+                console.error("Kesalahan saat verifikasi kode:", error);
+                showMessage(`Gagal memverifikasi kode: ${error.message}`, 'error');
+            } finally {
+                showLoading(false);
+            }
+        });
+
+        // Inisialisasi Firebase saat jendela dimuat
+        window.onload = initializeFirebase;
+    </script>
+</body>
+</html>
